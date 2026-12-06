@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concord · Bots</title>
+<link rel="icon" type="image/png" href="favicon.png?v=3">
+<style>
+@font-face{font-family:"gg sans";src:url("ggsans-Normal.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"gg sans";src:url("ggsans-Medium.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"gg sans";src:url("ggsans-Semibold.woff2") format("woff2");font-weight:600}
+:root{--brand:#74cc20;--brand-h:#63ad1b;--bg1:#1e1f22;--bg2:#2b2d31;--bg3:#313338;--hov:#35373c;--txt:#f2f3f5;--mut:#949ba4;--line:#3f4147;--err:#f23f42;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg3);color:var(--txt);font:15px/1.4 "gg sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* barra do topo */
+.top{display:flex;align-items:center;gap:12px;height:56px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:var(--bg1);border-bottom:1px solid #000}
+.top .back{display:inline-flex;align-items:center;gap:8px;color:var(--txt);text-decoration:none;font-weight:600}
+.top .back img{width:26px;height:26px;border-radius:6px}
+.top .sep{width:1px;height:20px;background:var(--line)}
+.top .page{color:var(--mut)}
+.top .sp{flex:1}
+.top .who{color:var(--mut);font-size:14px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+h1{margin:0;font-size:28px;line-height:1.2;font-weight:600}
+.lead{margin:8px 0 0;color:var(--mut);max-width:60ch}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* estado do motor */
+.run{display:flex;align-items:center;gap:8px;margin:20px 0 0;padding:10px 14px;border-radius:8px;background:var(--bg2);font-size:14px;color:var(--mut)}
+.run i{width:10px;height:10px;border-radius:50%;background:#80848e;flex:none}
+.run.on i{background:#23a559}
+.run.on{color:var(--txt)}
+
+/* botões */
+.btn{border:0;border-radius:6px;padding:8px 14px;background:#4e5058;color:#fff;font-weight:500;cursor:pointer}
+.btn:hover{background:#5d6069}
+.btn.pri{background:var(--brand);color:#0b1a02;font-weight:600}
+.btn.pri:hover{background:var(--brand-h)}
+.btn.danger{background:transparent;color:var(--err)}
+.btn.danger:hover{background:rgba(242,63,66,.12)}
+.btn.ghost{background:transparent}
+.btn.ghost:hover{background:var(--hov)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:5px 11px;font-size:14px}
+
+/* lista de bots */
+.bots{margin:24px 0 0;border-top:1px solid var(--line)}
+.bot{display:grid;grid-template-columns:56px 1fr;gap:4px 16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.bot .av{grid-row:1 / span 3;width:56px;height:56px;border-radius:50%;background:#5865f2;display:grid;place-items:center;font-size:24px;font-weight:600;color:#fff;overflow:hidden;background-size:cover;background-position:center}
+.bot .nm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:18px;font-weight:600}
+.tag{padding:0 5px;border-radius:3px;background:var(--brand);color:#0b1a02;font-size:10px;font-weight:700;line-height:16px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:400;color:var(--mut)}
+.st i{width:9px;height:9px;border-radius:50%;background:#80848e}
+.st.on i{background:#23a559}
+.bio{color:var(--mut);overflow-wrap:anywhere}
+.srv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 9px;border-radius:12px;background:var(--bg2);color:var(--txt)}
+.chip button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px;line-height:1;padding:0 4px}
+.chip button:hover{color:var(--txt)}
+.acts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.empty{padding:40px 0;color:var(--mut);border-bottom:1px solid var(--line)}
+
+/* login */
+.login{max-width:380px;margin:12vh auto 0;padding:32px;border-radius:8px;background:var(--bg2)}
+.login h1{font-size:24px}
+.login p{margin:8px 0 20px;color:var(--mut)}
+label{display:block;margin:0 0 14px;font-size:13px;font-weight:600;color:var(--mut)}
+input{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid transparent;border-radius:6px;background:var(--bg1);color:var(--txt)}
+input:focus{outline:none;border-color:var(--brand)}
+.err{min-height:18px;margin:0 0 10px;color:var(--err);font-size:13px}
+.login .btn{width:100%;padding:11px}
+.login .alt{margin:16px 0 0;text-align:center;font-size:14px}
+.login .alt a{color:var(--brand)}
+
+/* janelas */
+dialog{width:min(440px,calc(100vw - 32px));padding:0;border:0;border-radius:8px;background:var(--bg2);color:var(--txt);box-shadow:0 8px 32px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.dform{padding:24px}
+.dform h2{margin:0 0 6px;font-size:20px}
+.dform .dd{margin:0 0 18px;color:var(--mut)}
+.drow{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.dform label input{font-weight:400;color:var(--txt)}
+.cmd:last-of-type{margin-bottom:16px}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0;padding:6px 10px;border-radius:6px;background:var(--bg1);overflow-wrap:anywhere}
+.cmd button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px}
+.cmd button:hover{color:var(--err)}
+.sub{color:var(--mut);font-size:14px;margin:0 0 6px}
+
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 16px;border-radius:6px;background:#111214;color:var(--txt);box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:10}
+
+@media(max-width:560px){
+  main{padding-top:24px}
+  h1{font-size:24px}
+  .bot{grid-template-columns:48px 1fr;gap:4px 12px}
+  .bot .av{width:48px;height:48px;font-size:20px}
+  .top .who{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.run i{transition:background .2s}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="back" href="index.html" aria-label="Voltar ao Concord"><img src="favicon.png?v=3" alt="" onerror="this.remove()">Concord</a>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="page">Bots</span>
+  <span class="sp"></span>
+  <span class="who" id="who"></span>
+  <button class="btn ghost sm" id="out" hidden>Sair</button>
+</header>
+
+<section class="login" id="login" hidden>
+  <h1>Entrar</h1>
+  <p>Use a mesma conta do Concord para gerenciar seus bots.</p>
+  <form id="lf">
+    <label>E-mail<input id="le" type="email" autocomplete="email" required></label>
+    <label>Senha<input id="lp" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lerr" role="alert"></div>
+    <button class="btn pri" id="lgo">Entrar</button>
+  </form>
+  <p class="alt">Ainda não tem conta? <a href="index.html">Crie no Concord</a></p>
+</section>
+
+<main id="app" hidden>
+  <div class="head">
+    <div>
+      <h1>Meus bots</h1>
+      <p class="lead">Crie bots, defina o prefixo e os comandos deles. Eles respondem nos servidores enquanto esta página ou o Concord estiver aberto.</p>
+    </div>
+    <button class="btn pri" id="new">Criar bot</button>
+  </div>
+  <div class="run" id="run"><i></i><span id="runTxt">Conectando…</span></div>
+  <div class="bots" id="list"></div>
+</main>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getDatabase,ref,get,set,update,push,onValue,onChildAdded,onDisconnect,remove,query,limitToLast} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+
+const app=initializeApp({
+  apiKey:"AIzaSyBJsPaZOArWDvpzEz5sPCxBaJe_Yf7eoTg",
+  authDomain:"concord-cdc9c.firebaseapp.com",
+  databaseURL:"https://concord-cdc9c-default-rtdb.firebaseio.com",
+  projectId:"concord-cdc9c",
+  storageBucket:"concord-cdc9c.firebasestorage.app",
+  messagingSenderId:"663376374883",
+  appId:"1:663376374883:web:7f55fe6f4bec11bea09c56"
+});
+const auth=getAuth(app),db=getDatabase(app);
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const rnd=n=>{const a=new Uint8Array(n),k='abcdefghijkmnpqrstuvwxyz23456789';crypto.getRandomValues(a);return [...a].map(b=>k[b%32]).join('')};
+let off=0;onValue(ref(db,'.info/serverTimeOffset'),s=>{off=s.val()||0});
+const nowTs=()=>Date.now()+off;
+let toastT;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)}
+const dlg=$('#dlg');
+const openDlg=()=>{if(!dlg.open)dlg.showModal()};
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+function form({title,desc,fields=[],ok='Salvar',run}){
+  dlg.innerHTML='';
+  const f=el('form','dform');f.append(el('h2','',title));if(desc)f.append(el('p','dd',desc));
+  const inputs={};
+  for(const fd of fields){const l=el('label','',fd.label),i=el('input');i.maxLength=fd.max||100;i.value=fd.value||'';i.placeholder=fd.ph||'';i.autocomplete='off';l.append(i);f.append(l);inputs[fd.id]=i}
+  const err=el('div','err');err.setAttribute('role','alert');f.append(err);
+  const row=el('div','drow'),c=el('button','btn ghost','Cancelar'),o=el('button','btn pri',ok);c.type='button';c.onclick=()=>dlg.close();row.append(c,o);f.append(row);
+  f.onsubmit=async e=>{
+    e.preventDefault();o.disabled=true;err.textContent='';
+    try{const v={};for(const k in inputs)v[k]=inputs[k].value.trim();await run(v);dlg.close()}
+    catch(x){err.textContent=typeof x==='string'?x:'Algo deu errado. Tente de novo.';o.disabled=false}
+  };
+  dlg.append(f);openDlg();setTimeout(()=>(Object.values(inputs)[0]||o).focus(),0);
+}
+function ask(msg,okLabel='Confirmar'){
+  return new Promise(res=>{
+    dlg.innerHTML='';const f=el('form','dform');f.append(el('h2','','Tem certeza?'),el('p','dd',msg));
+    const row=el('div','drow'),c=el('button','btn ghost','Cancelar'),o=el('button','btn pri',okLabel);c.type='button';row.append(c,o);f.append(row);
+    let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+    c.onclick=()=>{fin(false);dlg.close()};f.onsubmit=e=>{e.preventDefault();fin(true);dlg.close()};dlg.onclose=()=>fin(false);
+    dlg.append(f);openDlg();c.focus();
+  });
+}
+
+/* ---------- dados ---------- */
+const S={reg:{},bots:{},srv:{},pres:{},photo:{},srvName:{},un:{},host:null};
+let regUn=null,draw=0;
+const redraw=()=>{cancelAnimationFrame(draw);draw=requestAnimationFrame(render)};
+
+function track(id){
+  if(S.un[id])return;
+  S.un[id]=[
+    onValue(ref(db,'bots/'+id),s=>{S.bots[id]=s.val()||null;redraw()}),
+    onValue(ref(db,'botServers/'+id),s=>{S.srv[id]=s.val()||{};for(const sid of Object.keys(S.srv[id]))nameOf(sid);redraw()}),
+    onValue(ref(db,'presence/'+id),s=>{S.pres[id]=!!s.val();redraw()}),
+    onValue(ref(db,'avatars/'+id),s=>{S.photo[id]=s.val()||'';redraw()})
+  ];
+}
+function untrack(id){(S.un[id]||[]).forEach(f=>f());delete S.un[id];for(const k of ['bots','srv','pres','photo'])delete S[k][id]}
+async function nameOf(sid){if(S.srvName[sid]!==undefined)return;S.srvName[sid]=null;try{S.srvName[sid]=(await get(ref(db,'servers/'+sid+'/name'))).val()||'Servidor'}catch{S.srvName[sid]='Servidor'}redraw()}
+
+/* ---------- ações ---------- */
+async function createBot(name,bio){
+  const id=push(ref(db,'bots')).key,code=rnd(12);
+  await set(ref(db,'bots/'+id),{name,bio:bio||'',owner:me.uid,createdAt:Date.now(),prefix:'!'});
+  await update(ref(db),{['userBots/'+me.uid+'/'+id]:{code},['botCodes/'+code]:id});
+}
+async function removeBotFrom(sid,bid){
+  const roles=(await get(ref(db,'servers/'+sid+'/roles'))).val()||{};
+  const up={['servers/'+sid+'/members/'+bid]:null,['botServers/'+bid+'/'+sid]:null};
+  for(const [rid,r] of Object.entries(roles))if(r&&r.bot===bid)up['servers/'+sid+'/roles/'+rid]=null;
+  await update(ref(db),up);
+}
+async function saveBot(id,name,bio){
+  const up={['bots/'+id+'/name']:name,['bots/'+id+'/bio']:bio};
+  for(const [sid,rid] of Object.entries(S.srv[id]||{})){up['servers/'+sid+'/members/'+id+'/name']=name;if(rid)up['servers/'+sid+'/roles/'+rid+'/name']=name}
+  await update(ref(db),up);
+}
+async function deleteBot(id){
+  const code=(S.reg[id]||{}).code;
+  for(const sid of Object.keys(S.srv[id]||{}))try{await removeBotFrom(sid,id)}catch{}
+  await update(ref(db),{['bots/'+id]:null,['avatars/'+id]:null,['presence/'+id]:null,['botServers/'+id]:null,['userBots/'+me.uid+'/'+id]:null,...(code?{['botCodes/'+code]:null}:{})});
+}
+function squarePhoto(file){
+  return new Promise((ok,no)=>{
+    const img=new Image(),u=URL.createObjectURL(file);
+    img.onload=()=>{
+      const n=128,c=document.createElement('canvas');c.width=c.height=n;
+      const s=Math.min(img.width,img.height),x=(img.width-s)/2,y=(img.height-s)/2;
+      c.getContext('2d').drawImage(img,x,y,s,s,0,0,n,n);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u;
+  });
+}
+function pickPhoto(id){
+  const fi=document.createElement('input');fi.type='file';fi.accept='image/*';
+  fi.onchange=async()=>{const f=fi.files[0];if(!f)return;try{await set(ref(db,'avatars/'+id),await squarePhoto(f));toast('Foto salva.')}catch{toast('Não foi possível salvar a foto.')}};
+  fi.click();
+}
+function codeDialog(id){
+  const code=(S.reg[id]||{}).code||'';
+  dlg.innerHTML='';const f=el('form','dform');f.method='dialog';
+  f.append(el('h2','','Código do bot'),el('p','dd','Quem administra um servidor cola este código em Configurações do servidor › Bots, no Concord, para adicionar o bot. Só compartilhe com quem você confia.'));
+  const i=el('input');i.readOnly=true;i.value=code;f.append(i);
+  const row=el('div','drow');row.style.marginTop='16px';
+  const nw=el('button','btn ghost','Gerar novo'),cp=el('button','btn pri','Copiar');nw.type=cp.type='button';
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(i.value);toast('Código copiado.')}catch{i.select();toast('Selecione e copie o código.')}};
+  nw.onclick=async()=>{
+    if(!await ask('Gerar um código novo? O código antigo deixa de funcionar. Servidores onde o bot já está não são afetados.','Gerar'))return;
+    const k=rnd(12);
+    try{await update(ref(db),{['botCodes/'+i.value]:null,['botCodes/'+k]:id,['userBots/'+me.uid+'/'+id+'/code']:k});toast('Código novo gerado.')}catch{toast('Não foi possível gerar.')}
+  };
+  row.append(nw,cp);f.append(row);dlg.append(f);openDlg();
+}
+const CMD_NAME=/^[a-z0-9_-]{1,20}$/;
+function cmdDialog(id){
+  const b=S.bots[id]||{};let prefix=b.prefix||'!',cmds={...(b.cmds||{})};
+  dlg.innerHTML='';const f=el('div','dform');
+  f.append(el('h2','','Comandos de '+(b.name||'bot')),el('p','dd','Quem digitar o prefixo + o nome do comando recebe a resposta. Use {nome} na resposta para citar quem chamou.'));
+  const err=el('div','err');err.setAttribute('role','alert');
+  const lp=el('label','','Prefixo'),cp=el('input');cp.maxLength=3;cp.value=prefix;cp.style.width='90px';cp.autocomplete='off';lp.append(cp);
+  const list=el('div');
+  const ln=el('label','','Novo comando'),cn=el('input');cn.maxLength=20;cn.placeholder='nome (ex: regras)';cn.autocomplete='off';ln.append(cn);
+  const cr=el('input');cr.maxLength=1000;cr.placeholder='resposta';cr.autocomplete='off';cr.setAttribute('aria-label','Resposta do comando');cr.style.margin='-6px 0 14px';
+  const paint=()=>{
+    list.innerHTML='';const ks=Object.keys(cmds).sort();
+    if(!ks.length)list.append(el('p','sub','Nenhum comando ainda.'));
+    for(const k of ks){
+      const r=el('div','cmd'),t=el('span','',prefix+k+'  →  '+String(cmds[k].reply||'').slice(0,70)),x=el('button','','×');x.type='button';x.title='Apagar comando';x.setAttribute('aria-label','Apagar '+k);
+      x.onclick=async()=>{try{await set(ref(db,'bots/'+id+'/cmds/'+k),null);delete cmds[k];paint()}catch{err.textContent='Não foi possível apagar.'}};
+      r.append(t,x);list.append(r);
+    }
+  };
+  cp.onchange=async()=>{
+    const v=cp.value.trim();if(!v||/\s/.test(v)){cp.value=prefix;err.textContent='Prefixo de 1 a 3 caracteres, sem espaços.';return}
+    try{await set(ref(db,'bots/'+id+'/prefix'),v);prefix=v;err.textContent='';paint()}catch{cp.value=prefix;err.textContent='Não foi possível salvar o prefixo.'}
+  };
+  const add=async()=>{
+    const n=cn.value.trim().toLowerCase().replace(/^[^a-z0-9]+/,''),r=cr.value.trim();
+    if(!CMD_NAME.test(n)){err.textContent='Nome do comando: letras minúsculas, números, - e _ (até 20).';return}
+    if(!r){err.textContent='Escreva a resposta do comando.';return}
+    try{await set(ref(db,'bots/'+id+'/cmds/'+n),{reply:r});cmds[n]={reply:r};cn.value=cr.value='';err.textContent='';paint();cn.focus()}catch{err.textContent='Não foi possível salvar o comando.'}
+  };
+  for(const i of [cn,cr])i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  const row=el('div','drow'),cl=el('button','btn ghost','Fechar'),ad=el('button','btn pri','Adicionar');cl.type=ad.type='button';cl.onclick=()=>dlg.close();ad.onclick=add;row.append(cl,ad);
+  const lc=el('p','sub','Comandos');lc.style.fontWeight='600';
+  f.append(lp,lc,list,ln,cr,err,row);dlg.append(f);paint();openDlg();
+}
+
+/* ---------- tela ---------- */
+function render(){
+  const list=$('#list');list.innerHTML='';
+  const ids=Object.keys(S.reg);
+  $('#new').disabled=false;
+  if(!ids.length){list.append(el('div','empty','Você ainda não tem bots. Clique em “Criar bot” para começar.'));return}
+  for(const id of ids){
+    const b=S.bots[id];if(!b)continue;
+    const row=el('div','bot'),av=el('div','av',(b.name||'?').trim().charAt(0).toUpperCase());
+    if(S.photo[id]){av.textContent='';av.style.backgroundImage='url("'+S.photo[id]+'")'}
+    const nm=el('div','nm',b.name||'Bot');nm.append(el('span','tag','BOT'));
+    const on=!!S.pres[id],st=el('span','st'+(on?' on':''));st.append(el('i'),document.createTextNode(on?'Online':'Offline'));nm.append(st);
+    const bio=el('div','bio',b.bio||'Sem descrição.');
+    const srv=el('div','srv');
+    const sids=Object.keys(S.srv[id]||{});
+    srv.append(document.createTextNode(sids.length?'Servidores:':'Ainda não está em nenhum servidor.'));
+    for(const sid of sids){
+      const nmS=S.srvName[sid]||'Servidor',ch=el('span','chip',nmS),x=el('button','','×');x.type='button';x.title='Remover do servidor';x.setAttribute('aria-label','Remover de '+nmS);
+      x.onclick=async()=>{if(!await ask('Tirar "'+(b.name||'bot')+'" de "'+nmS+'"? O cargo do bot também some.','Remover'))return;try{await removeBotFrom(sid,id)}catch{toast('Não foi possível remover.')}};
+      ch.append(x);srv.append(ch);
+    }
+    const acts=el('div','acts');
+    const mk=(t,fn,c='')=>{const x=el('button','btn sm '+c,t);x.type='button';x.onclick=fn;acts.append(x)};
+    mk('Editar',()=>form({title:'Editar bot',desc:'Mudar o nome também muda o cargo do bot nos servidores.',fields:[{id:'n',label:'Nome',value:b.name,max:24},{id:'b',label:'Sobre o bot',value:b.bio||'',max:190}],run:async v=>{if(!v.n)throw 'Digite um nome.';await saveBot(id,v.n,v.b)}}));
+    mk('Trocar foto',()=>pickPhoto(id));
+    if(S.photo[id])mk('Remover foto',async()=>{try{await set(ref(db,'avatars/'+id),null)}catch{toast('Não foi possível remover.')}});
+    mk('Comandos',()=>cmdDialog(id));
+    mk('Código',()=>codeDialog(id));
+    mk('Excluir bot',async()=>{if(!await ask('Excluir o bot "'+(b.name||'bot')+'"? Ele sai de todos os servidores.','Excluir'))return;try{await deleteBot(id)}catch{toast('Não foi possível excluir o bot.')}},'danger');
+    row.append(av,nm,bio,srv,acts);list.append(row);
+  }
+}
+function renderRun(){
+  const r=$('#run'),t=$('#runTxt'),mine=S.host&&S.host.tab===myTab&&botOn;
+  r.classList.toggle('on',!!mine);
+  t.textContent=mine?'Seus bots estão ligados nesta página. Mantenha-a aberta para eles responderem.':
+    (S.host&&Date.now()-(S.host.ts||0)<45000)?'Seus bots estão ligados em outra aba ou no Concord.':'Seus bots estão desligados. Esta página os liga enquanto estiver aberta.';
+}
+
+/* ---------- motor: faz os bots responderem (só uma aba/janela por vez) ---------- */
+const myTab=rnd(8),botSeen=new Set(),run=[],watch=new Set(),cfgOf=()=>S.bots;
+let botOn=false,hb=null,t0=0,me=null;
+function stopEngine(){clearInterval(hb);hb=null;detach()}
+function detach(){run.splice(0).forEach(f=>{try{f()}catch{}});watch.clear();botOn=false;renderRun()}
+function startEngine(){
+  stopEngine();t0=nowTs();
+  const hostRef=ref(db,'botHost/'+me.uid);
+  onValue(hostRef,s=>{S.host=s.val();renderRun()});
+  const beat=async()=>{
+    if(!me)return;
+    try{
+      const h=(await get(hostRef)).val(),mine=!h||h.tab===myTab||Date.now()-(h.ts||0)>45000;
+      if(mine){await set(hostRef,{tab:myTab,ts:Date.now()});if(!botOn){botOn=true;attach()}}
+      else if(botOn)detach();
+      renderRun();
+    }catch{}
+  };
+  beat();hb=setInterval(beat,15000);
+}
+function attach(){
+  run.push(onValue(ref(db,'userBots/'+me.uid),s=>{for(const id of Object.keys(s.val()||{}))watchBot(id)}));
+}
+function watchBot(id){
+  if(watch.has(id))return;watch.add(id);
+  const pr=ref(db,'presence/'+id);
+  set(pr,true).catch(()=>{});onDisconnect(pr).remove().catch(()=>{});
+  run.push(()=>{remove(pr).catch(()=>{})});
+  run.push(onValue(ref(db,'botServers/'+id),s=>{for(const sid of Object.keys(s.val()||{}))watchServer(id,sid)}));
+}
+function watchServer(id,sid){
+  const k=id+'/'+sid;if(watch.has(k))return;watch.add(k);
+  run.push(onValue(ref(db,'channels/'+sid),s=>{for(const cid of Object.keys(s.val()||{}))watchChannel(id,sid,cid)}));
+}
+function watchChannel(id,sid,cid){
+  const k=id+'/'+sid+'/'+cid;if(watch.has(k))return;watch.add(k);
+  run.push(onChildAdded(query(ref(db,'messages/'+sid+'/'+cid),limitToLast(20)),s=>onMsg(id,sid,cid,s.key,s.val())));
+}
+async function onMsg(id,sid,cid,key,m){
+  const sk=id+key;if(botSeen.has(sk))return;botSeen.add(sk);if(botSeen.size>5000)botSeen.clear();
+  const b=cfgOf()[id];if(!b||!m||m.bot||typeof m.text!=='string'||(m.ts||0)<t0)return;
+  const pre=b.prefix||'!';if(!m.text.startsWith(pre))return;
+  const name=m.text.slice(pre.length).trim().split(/\s+/)[0].toLowerCase(),cmd=name&&(b.cmds||{})[name];
+  if(!cmd||!cmd.reply)return;
+  try{
+    const sv=(await get(ref(db,'servers/'+sid))).val()||{};
+    if(!(sv.members||{})[id])return; // o bot já saiu do servidor
+    const slow=+((await get(ref(db,'channels/'+sid+'/'+cid+'/slow'))).val()||0);
+    if(slow>0&&!(sv.owner===me.uid||((sv.members||{})[me.uid]||{}).slowFree===true))return; // modo lento: o bot fica quieto
+    await set(push(ref(db,'messages/'+sid+'/'+cid)),{uid:me.uid,bot:id,name:b.name||'Bot',text:String(cmd.reply).replace(/\{nome\}/g,m.name||'').slice(0,2000),ts:nowTs()});
+  }catch{}
+}
+
+/* ---------- login ---------- */
+const authMsg=c=>({'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/network-request-failed':'Sem conexão. Tente de novo.'}[c]||'Não foi possível entrar.');
+$('#lf').onsubmit=async e=>{
+  e.preventDefault();const b=$('#lgo');b.disabled=true;$('#lerr').textContent='';
+  try{await signInWithEmailAndPassword(auth,$('#le').value.trim(),$('#lp').value)}
+  catch(x){$('#lerr').textContent=authMsg(x.code);b.disabled=false}
+};
+$('#out').onclick=()=>signOut(auth);
+$('#new').onclick=()=>{
+  if(Object.keys(S.reg).length>=5)return toast('Limite de 5 bots por conta.');
+  form({title:'Criar bot',desc:'Escolha o nome do bot. Você pode mudar depois.',fields:[{id:'n',label:'Nome',max:24},{id:'b',label:'Sobre o bot (opcional)',max:190}],ok:'Criar',run:async v=>{if(!v.n)throw 'Digite um nome.';await createBot(v.n,v.b)}});
+};
+
+onAuthStateChanged(auth,u=>{
+  me=u;
+  $('#login').hidden=!!u;$('#app').hidden=!u;$('#out').hidden=!u;
+  $('#who').textContent=u?(u.displayName||u.email||''):'';
+  if(regUn){regUn();regUn=null}
+  stopEngine();for(const id of Object.keys(S.un))untrack(id);S.reg={};
+  if(!u){return}
+  regUn=onValue(ref(db,'userBots/'+u.uid),s=>{
+    S.reg=s.val()||{};
+    for(const id of Object.keys(S.un))if(!S.reg[id])untrack(id);
+    for(const id of Object.keys(S.reg))track(id);
+    redraw();
+  });
+  startEngine();
+});
+</script>
+</body>
+</html>
